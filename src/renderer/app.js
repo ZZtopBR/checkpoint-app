@@ -58,16 +58,8 @@
             } else {
                 DATA = {
                     version: '1.0',
-                    team: [
-                        { id: 'luciano', nome: 'Luciano Vasconcellos', cargo: 'PM' },
-                        { id: 'dev1', nome: 'Dev 1', cargo: 'DevOps' },
-                        { id: 'dev3', nome: 'Dev 3', cargo: 'Backend Sr' },
-                        { id: 'dev4', nome: 'Dev 4', cargo: 'Backend Pleno' },
-                        { id: 'dev2', nome: 'Dev 2', cargo: 'AI/ML' },
-                        { id: 'frontend_sr', nome: '(a definir)', cargo: 'Frontend Sr' },
-                        { id: 'frontend_pleno', nome: '(a definir)', cargo: 'Frontend Pleno' },
-                        { id: 'diretoria', nome: 'Diretoria', cargo: 'Diretoria' }
-                    ],
+                    // team list comes from the board profile (board-profile.js)
+                    team: (window.BOARD_PROFILE && window.BOARD_PROFILE.team) || [],
                     reunioes: {}
                 };
                 saveData();

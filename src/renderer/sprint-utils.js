@@ -15,12 +15,16 @@
 
 const SprintUtils = (() => {
 
-  const YEAR = 2026;
+  // Year of the sprint calendar: from the board profile (scripts/setup-board.js)
+  const YEAR = (typeof window !== 'undefined' && window.BOARD_PROFILE && window.BOARD_PROFILE.sprintYear) || 2026;
 
+  // Portuguese month abbreviations, plus the English ones that differ
   const MONTH_MAP = {
     'jan': '01', 'fev': '02', 'mar': '03', 'abr': '04',
     'mai': '05', 'jun': '06', 'jul': '07', 'ago': '08',
-    'set': '09', 'out': '10', 'nov': '11', 'dez': '12'
+    'set': '09', 'out': '10', 'nov': '11', 'dez': '12',
+    'feb': '02', 'apr': '04', 'may': '05', 'aug': '08',
+    'sep': '09', 'oct': '10', 'dec': '12'
   };
 
   /**

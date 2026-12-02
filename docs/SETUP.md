@@ -1,6 +1,6 @@
 # Setup guide
 
-From zero to your first sync, step by step. About 20 minutes, most of it in step 5 (adapting the board profile).
+From zero to your first sync, step by step. About 15 minutes. Step 5 prepares your Monday board with a script.
 
 ## Words you will see in the app
 
@@ -47,26 +47,58 @@ npm install
 npm test
 ```
 
-You should see 5 tests passing. These are the date, dependency and cascade engines; they need no Monday account.
+You should see 12 tests passing. They cover the date, dependency and cascade engines and the board setup script; they need no Monday account.
 
 ## 4. Get a Monday API token
 
 In Monday: click your profile picture, then **Developers**, then **My access tokens** (Personal API token), and copy it. The token has the same access you have, so keep it private. The app stores it only in `config.json`, which is never committed.
 
-## 5. Adapt the board profile to your board
+## 5. Prepare your board (the script does it)
 
-Open `src/renderer/monday-client.js`. The block at the top, marked **BOARD PROFILE**, describes the board the app was built for. Change it to match yours:
+The app reads specific columns from the board. `scripts/setup-board.js` checks your board, creates the columns that are missing and writes `src/renderer/board-profile.js`, the file that tells the app which column is which. It never deletes or changes an existing column or card.
 
-1. **`BOARD_ID` and `BOARDS`**: the id of your main board (the number in the board URL, `.../boards/<id>`), and of any other boards you want to read.
-2. **`COLUMNS`**: the column ids of your board. To see them, open the board in Monday, click a column's menu, **Settings**, and look for the column id; or run this query in the Monday API playground:
-   ```graphql
-   { boards(ids: [YOUR_BOARD_ID]) { columns { id title type } } }
-   ```
-   The app expects: status, estimated days (number), area and assignee (dropdowns), dependency and spec reference (text), schedule (timeline), predecessors (text with card ids), real completion date, real days, days late, sprint (dropdown) and pack (dropdown). You can leave out the ones you don't use; the related features will just show empty.
-3. **`SPRINT_MAP`**: the options of your sprint dropdown, by option id, with the week in the label (for example `S01 02-06/Mar`). The cascade uses those dates to give each sprint card its week.
-4. **`STATUS_MAP`, `ATRIBUIDO_MAP`, `RESPONSAVEL_MAP`, `PACK_MAP`**: the option ids and labels of your status and dropdown columns.
+First set the token in the terminal (type it yourself; it is never printed):
 
-Then, in `src/renderer/app.js`, find `team: [` (near the top) and put your team's names and roles. This is the list used in the "Responsável" selector.
+```bash
+# Windows PowerShell
+$env:MONDAY_TOKEN = "your token"
+# macOS / Linux
+export MONDAY_TOKEN="your token"
+```
+
+Then check the board. The id is the number in the board URL, `.../boards/<id>`. This only reads:
+
+```bash
+node scripts/setup-board.js --board 1234567890
+```
+
+It lists each column the app uses as `ok`, `MISSING` or `TYPE?`. Existing columns are matched by title, in English or Portuguese (`Assignee` or `Atribuído`, `Schedule` or `Cronograma`...). When you are happy with the list, create what is missing and write the profile:
+
+```bash
+node scripts/setup-board.js --board 1234567890 --apply --sprints 2026-03-02:10 --people "Ana,Bruno,Carla"
+```
+
+- `--sprints <first Monday>:<count>`: only if the Sprint column is missing; one label per week (`S01 02-06/Mar`...) plus `Backlog`.
+- `--people`: only if the Assignee column is missing; one label per person.
+- `--areas`, `--packs`: optional labels for those dropdowns.
+
+The columns the app uses:
+
+| Column | Monday type | Required |
+|---|---|---|
+| Status (labels `Working on it`, `Done`, `Stuck`, `Aguardando`) | Status | yes |
+| Estimated days | Numbers | yes |
+| Assignee (one label per person) | Dropdown | yes |
+| Predecessors (ids of the cards it waits for, comma separated) | Text | yes |
+| Schedule | Timeline | yes |
+| Sprint (`S03 16-20/Mar`..., last label `Backlog`) | Dropdown | yes |
+| Real completion | Date | no |
+| Real days, Days late | Numbers | no |
+| Area, Pack | Dropdown | no |
+| Spec reference, Dependency note | Text | no |
+| Doc reference | Long text | no |
+
+Run the script again (with `--apply`) whenever you add people, sprints or labels in Monday, so the profile follows.
 
 ## 6. Start the app
 
@@ -116,14 +148,12 @@ The portable `Checkpoint-App-1.0.0.exe` appears in `dist/`. Put it in its own fo
 | What you see | What to do |
 |---|---|
 | Badge stays red after saving | The token was not accepted. Generate a new one in Monday and test again. |
-| Sync runs but no cards appear | `BOARD_ID` or `COLUMNS` in `monday-client.js` do not match your board (step 5). |
+| Sync runs but no cards appear | The board profile points to another board, or is the demo one. Run step 5 again with your board id. |
 | Cards have no dates after the sync | The card has no assignee. The cascade plans per person and skips cards without one (it lists them as a warning). |
 | Sprint cards get odd dates | The sprint labels in `SPRINT_MAP` must carry the week, like `S03 16-20/Mar`. |
 | "Sync necessário" on the left | No sync yet, or the last one found no cards on the main board. |
 | `npm install` fails on Electron | Check the network or proxy; Electron downloads its binary during install. |
 
-## Using an AI assistant to adapt it
+## Using an AI assistant
 
-The board profile is the only part tied to the original project. If you use an AI coding assistant, a prompt like this one usually does it in one go:
-
-> Here is the output of `{ boards(ids: [ID]) { columns { id title type settings_str } } }` for my Monday board. Update the BOARD PROFILE block in `src/renderer/monday-client.js` (BOARD_ID, BOARDS, COLUMNS, SPRINT_MAP, STATUS_MAP, ATRIBUIDO_MAP, RESPONSAVEL_MAP, PACK_MAP) to match it, keeping the same keys. Then update the `team` list in `src/renderer/app.js`. Run `npm test` at the end.
+[`AGENTS.md`](../AGENTS.md), at the root of the repository, is written for AI coding assistants: it walks them through the whole setup (token, board check, creating the columns, first sync, turning a spec into cards) with the safety rules. Point your assistant at it: "Read AGENTS.md and set up Checkpoint App for my Monday board."
