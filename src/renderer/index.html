@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkpoint App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <button class="btn-toggle-sidebar" onclick="toggleSidebar()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <div class="header-brand">Checkpoint <span>App</span></div>
+    <div class="header-center">
+        <div class="ata-indicator" id="ataIndicator">
+            <span class="date" id="ataDateDisplay">Nenhum sprint</span>
+            <span class="badge badge-vazia" id="ataStatusBadge">—</span>
+        </div>
+    </div>
+    <!-- Counter movido para sidebar -->
+    <div class="header-actions">
+        <span class="connection-status" id="connStatus">📁 Conectado</span>
+        <span class="connection-status disconnected" id="mondayStatus" onclick="window._app.showSettings()" style="cursor:pointer" title="Clique para configurar">🔴 Monday</span>
+        <button class="btn btn-primary" id="btnSync" onclick="window._app.startSync()" style="display:none" title="Sync com Monday.com">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+            Sync Monday
+        </button>
+        <button class="btn" id="btnExpandAll" onclick="toggleAllSections()">Expandir tudo</button>
+        <button class="btn btn-success" id="btnFinalizar" onclick="showFinalizeModal()" style="display:none" title="">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M20 6 9 17l-5-5"/></svg>
+            Finalizar Sprint
+        </button>
+        <button class="btn" id="btnExportPdf" onclick="window._app.exportPdf()" style="display:none" title="Exportar PDF da ata">
+            📄 Exportar PDF
+        </button>
+        <button class="btn btn-primary" id="btnCommit" onclick="window._app.showCommitModal()" style="display:none" title="Commit decisões → Monday">
+            📤 Commit
+        </button>
+    </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <!-- Bloco 1: Counter Geral -->
+        <div class="sidebar-section" id="sidebarCounterGeral">
+            <div class="sidebar-label">📊 Visão Geral</div>
+            <div class="sidebar-counter-geral" id="counterGeral">
+                <div class="cpc-text" id="cpcText">Sync necessário</div>
+            </div>
+        </div>
+        <!-- Bloco 2: Sprints Finalizados (colapsável) -->
+        <div class="sidebar-section" id="sidebarAtasList">
+            <div class="sidebar-label sidebar-label-toggle" onclick="window._app.toggleFinalizados()">
+                <span>📝 Sprints Finalizados</span>
+                <span class="sidebar-toggle-icon" id="finalizadosToggleIcon">▶</span>
+            </div>
+            <div id="ataList" class="sidebar-collapsed"></div>
+        </div>
+        <!-- Bloco 3: Sprints em andamento (múltiplos) -->
+        <div class="sidebar-section" id="sidebarSprintsAtivos">
+            <div class="sidebar-label">🏃 Sprints em andamento</div>
+            <div id="sprintsAndamentoList">
+                <span class="sidebar-empty">Nenhum sprint ativo</span>
+            </div>
+        </div>
+        <!-- Bloco 4: Backlog (fixo) -->
+        <div class="sidebar-section" id="sidebarBacklog">
+            <div class="sidebar-label sidebar-label-toggle sidebar-backlog-header" onclick="window._app.selectBacklog()">
+                <span>📦 Backlog</span>
+                <span class="sidebar-backlog-counter" id="backlogCounter"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="content-area" id="contentArea">
+        <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <h2>Checkpoint de Progresso</h2>
+            <p>Nenhum sprint carregado. Clique em <strong>Sync Monday</strong> para puxar os dados.</p>
+        </div>
+        <div id="ataContent"></div>
+    </main>
+</div>
+
+<!-- Finalize Modal -->
+<div class="modal-overlay" id="finalizeModal">
+    <div class="modal">
+        <h3 id="finalizeModalTitle">Finalizar Ata?</h3>
+        <p id="finalizeModalText">Ao finalizar, todos os campos serão travados e o arquivo da ata será gerado em <strong>Atas Finalizadas/</strong>.</p>
+        <div class="modal-actions">
+            <button class="btn" onclick="closeFinalizeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="finalize()">Finalizar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal" style="max-width:520px">
+        <h3>⚙️ Configurações</h3>
+        <p style="margin-bottom:16px">Configure seu token da API do Monday.com para habilitar o sync.</p>
+        <div style="margin-bottom:16px">
+            <label class="edit-label" style="display:block;margin-bottom:6px">🔑 API Token</label>
+            <input type="password" class="edit-input" id="settingsToken" placeholder="Cole seu Personal API Token do Monday" style="font-family:'JetBrains Mono',monospace;font-size:12px">
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+                Monday → Profile Picture → Developers → Personal API Tokens
+            </div>
+        </div>
+        <div id="settingsResult" style="min-height:24px;font-size:13px;margin-bottom:16px"></div>
+        <div class="modal-actions">
+            <button class="btn" onclick="window._app.closeSettings()">Cancelar</button>
+            <button class="btn" onclick="window._app.testMondayToken()" id="btnTestToken">Testar Token</button>
+            <button class="btn btn-primary" onclick="window._app.saveSettings()" id="btnSaveSettings" disabled>Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Sync Results Modal -->
+<div class="modal-overlay" id="syncModal">
+    <div class="modal" style="max-width:620px">
+        <h3 id="syncModalTitle">🔄 Sync Monday</h3>
+        <div id="syncModalBody" style="max-height:400px;overflow-y:auto;margin-bottom:16px">
+            <div style="text-align:center;padding:32px">
+                <div class="spinner" id="syncSpinner"></div>
+                <p style="margin-top:12px;color:var(--text-muted)">Conectando ao Monday...</p>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" onclick="window._app.closeSyncModal()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Audit Timeline Modal -->
+<div class="modal-overlay" id="auditModal">
+    <div class="modal" style="max-width:600px">
+        <h3 id="auditModalTitle">📝 Histórico de Auditoria</h3>
+        <div id="auditModalBody" class="audit-timeline"></div>
+        <div class="modal-actions">
+            <button class="btn" onclick="window._app.closeAuditModal()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Modal -->
+<div class="modal-overlay" id="restoreModal">
+    <div class="modal" style="max-width:500px">
+        <h3>⚠️ Restaurar Snapshot</h3>
+        <div class="restore-warning">
+            <strong>Atenção:</strong> Isso substituirá todos os dados da reunião atual pelo snapshot selecionado. Um snapshot pré-restore será salvo automaticamente.
+        </div>
+        <p id="restoreModalText" style="font-size:13px;margin-bottom:16px"></p>
+        <div style="margin-bottom:16px">
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:8px;text-align:center">Digite <strong>RESTAURAR</strong> para confirmar</label>
+            <input type="text" class="restore-confirm-input" id="restoreConfirmInput" placeholder="RESTAURAR" autocomplete="off" oninput="window._app.checkRestoreInput()">
+        </div>
+        <div class="modal-actions">
+            <button class="btn" onclick="window._app.closeRestoreModal()">Cancelar</button>
+            <button class="btn btn-danger" id="btnConfirmRestore" onclick="window._app.executeRestore()" disabled>Restaurar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Commit Modal -->
+<div class="modal-overlay" id="commitModal" onclick="if(event.target===this)window._app.closeCommitModal()">
+    <div class="modal" style="max-width:700px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+            <h3 style="margin:0">📤 Commit → Monday</h3>
+            <span class="commit-mode-badge dry-run" id="commitModeBadge">DRY-RUN</span>
+        </div>
+        <div class="commit-body" id="commitModalBody"></div>
+        <div class="modal-actions" style="margin-top:16px">
+            <button class="btn" onclick="window._app.closeCommitModal()">Fechar</button>
+            <button class="btn btn-primary" id="btnExecuteCommit" onclick="window._app.executeCommit()">📤 Marcar como Committed</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="business-days.js"></script>
+<script src="sprint-utils.js"></script>
+<script src="dependency-graph.js"></script>
+<script src="monday-client.js"></script>
+<script src="bruto-parser.js"></script>
+<script src="cascade-engine.js"></script>
+<script src="sync-engine.js"></script>
+<script src="audit.js"></script>
+<script src="pdf-generator.js"></script>
+<script src="commit-engine.js"></script>
+<script src="decision-manager.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

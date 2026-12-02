@@ -1,0 +1,8 @@
+node_modules/
+dist/
+config.json
+*.log
+# data the app writes next to itself when run from source
+DB/
+Atas Finalizadas/
+Pautas Geradas/

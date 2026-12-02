@@ -1,0 +1,43 @@
+{
+  "name": "checkpoint-app",
+  "version": "1.0.0",
+  "description": "Checkpoint App: sprint instrument on top of Monday (cascade of real end dates, critical path, minutes)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dev": "electron . --dev",
+    "build": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win portable",
+    "build:installer": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win nsis"
+  },
+  "author": "TrustForge Solutions",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.trustforge.checkpoint-app",
+    "productName": "Checkpoint App",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Checkpoint-App-${version}.exe"
+    },
+    "asar": true,
+    "forceCodeSigning": false
+  }
+}

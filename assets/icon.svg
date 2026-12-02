@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <text x="256" y="200" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="160" fill="white" opacity="0.95">F</text>
+  <text x="256" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="60" fill="white" opacity="0.7">CHECK</text>
+  <circle cx="420" cy="400" r="60" fill="#22c55e" opacity="0.9"/>
+  <path d="M395 400 l15 15 l30-30" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
