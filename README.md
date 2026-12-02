@@ -16,6 +16,12 @@ A Monday board shows status, not consequences. When one card slips, nobody sees 
 
 Checkpoint App does the arithmetic and keeps the record: one sync, one screen per sprint, one decision per card, one set of minutes per sprint.
 
+## Where the spec comes in
+
+The app does not read the spec; it reads the board, and the board comes from the spec. On the project below, every card was written from the approved spec: a "Ref. Spec" column points to the section the card implements, and the predecessors column carries the dependencies that section implies. Checkpoint App turns those dependencies into dates. If the dependencies on the board are wrong, the cascade is wrong too, so the spec comes first and the board follows it.
+
+Its sister tool, [Figma Mapper](https://github.com/ZZtopBR/figma-mapper), checks the design against the same spec.
+
 ## A real run
 
 Built and used by the project manager of a mobile-app project, from the first sprint to the last snapshot of the board:
